@@ -1,0 +1,18 @@
+#!/bin/sh
+# gpu-screen-recorder wrapper (part of CDL).
+# Monitor capture goes through the desktop portal (i.e. through Hyprland) instead of
+# KMS (which bypasses Hyprland), so no_screen_share windows stay hidden.
+# Undo: sudo rm /usr/local/bin/gpu-screen-recorder
+n=$#; prev=""; swapped=0
+for a in "$@"; do
+    if [ "$prev" = "-w" ]; then
+        case "$a" in
+            portal|region|focused|/dev/*|[0-9]*) ;;   # leave window/region/camera captures alone
+            *) a=portal; swapped=1 ;;                 # monitor name -> portal
+        esac
+    fi
+    set -- "$@" "$a"; prev="$a"
+done
+shift "$n"
+[ "$swapped" = 1 ] && set -- "$@" -restore-portal-session yes
+exec /usr/bin/gpu-screen-recorder "$@"
